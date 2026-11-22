@@ -1,0 +1,13 @@
+local/
+build/
+__pycache__/
+*.pre-agentify.bak
+.venv/
+.pytest_cache/
+.ruff_cache/
+.claude/
+.codex/
+.gemini/
+.kiro/
+.agents/
+.agentify/

@@ -1,0 +1,26 @@
+[project]
+name = "agentify"
+version = "1.0.0"
+description = "Render one shared instruction template into the global instruction files of several coding agents."
+requires-python = ">=3.11"
+dependencies = []
+
+[project.scripts]
+agentify = "agentify.cli:main"
+
+[build-system]
+requires = ["uv_build>=0.8,<0.14"]
+build-backend = "uv_build"
+
+[dependency-groups]
+dev = ["pytest>=8", "ruff>=0.6"]
+
+[tool.ruff]
+line-length = 120
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "SIM", "RUF", "PTH"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
