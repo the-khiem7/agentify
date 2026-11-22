@@ -1,0 +1,31 @@
+# Copy this folder to local/ (gitignored) and replace every value, or run the agentify-setup skill.
+# In a tenant repository, its own local.example/ adds the keys and blocks that tenant needs.
+# An empty string turns off the optional sentences that test it (see "optional" below).
+
+[owner]
+name = "Jane Doe"                         # full name, used to sign mails
+short_name = "Jane"                       # how rules refer to you ("ask Jane to run ...")
+email = "jane.doe@example.com"
+alt_name = ""                             # optional second identity, e.g. a personal name
+alt_email = ""
+role = "DevOps Engineer"                  # your row in the People table
+input_languages = "English or Vietnamese" # languages you write in
+reply_language = "Vietnamese"             # language the agent replies in
+
+[paths]
+skills_root = 'C:\.repos\Skills'          # parent of skill repositories
+mail_samples = ''                         # optional folder with your sent mails, used as tone reference
+
+[modules]
+# Every module of every layer is on. Turn one off by its file name without .md:
+# skill-repositories = false
+# cloudflare-cli = false
+
+[render]
+targets = ["claude", "codex", "gemini", "kiro"]
+
+# [render.homes]                          # optional per-machine override of an agent home
+# claude = "~/.claude"
+
+# [layers.parent_path]                    # tenant only: use a local checkout of a parent layer instead of
+# agentify = '../agentify'                # `agentify fetch`; key = repository name from the parent's URL
