@@ -52,6 +52,11 @@ Skills live in `skills/<name>/`. Agent folders in this repository (`.claude/`, `
 - A new section: a new `template/modules/<name>.md` (no number; modules render in name order after `template/preamble.md`); it can be turned off with `[modules] <name> = false` in any layer or in `local/`.
 - Renaming or removing a core module or reference breaks every tenant that lists it under `overrides`: `agentify check` in that tenant then fails. Say so in the release notes.
 - A new agent with an existing file shape: a new table in `targets.toml`. A new file shape: a `Layout` subclass in `src/agentify/targets.py`, registered in `LAYOUTS`, with a test in `tests/test_render.py`.
+- A rule for one company or audience, not for every user: do not add it here. Add it to that audience's tenant repository (`agentify-tenant-<name>`, a sibling of this core in the maintainer's workspace) by the recipe "Recipe: add a company rule" in that repository's `AGENTS.md`. Tell the user where the rule went.
+
+## Releasing
+
+Every change to the template or engine that others receive is released, never left as an untagged commit on `main`: set `version` in `pyproject.toml` (and `uv.lock` through `uv lock`), run the checks above, commit, tag `vX.Y.Z` on that commit. A new module, reference or command raises the minor number; a fix raises the patch number; renaming or removing a module or reference, or a changed placeholder, raises the major number. Every tenant extending this core then sets `extends.ref` in `tenant.toml` and the `tag` in `pyproject.toml` to the same tag and releases itself by its own `AGENTS.md`.
 
 ## Working conventions
 
