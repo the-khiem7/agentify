@@ -136,7 +136,8 @@ def cmd_check(args: argparse.Namespace, ws: Workspace) -> Exit:
     check_engine_version(chain)
     config = _config(args, ws, chain) if args.config_dir else chain.example()
     print("chain: " + " -> ".join(f"{layer.name} ({layer.source})" for layer in chain.layers))
-    mine = personal_values(ws.local_dir)
+    # A value copied unchanged from an example ("same as example" in the setup skill) is placeholder, not a leak.
+    mine = personal_values(ws.local_dir) - {v for layer in chain.layers for v in personal_values(layer.example_dir)}
     for target in load_targets(chain.targets_file, config, list(load_specs(chain.targets_file))):
         outputs = render_target(chain, config, target)
         unresolved = [o.path.name for o in outputs if "{{" in o.content]

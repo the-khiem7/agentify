@@ -1,6 +1,30 @@
+import argparse
+import shutil
 from pathlib import Path
 
+import pytest
+
+from agentify.cli import cmd_check
 from agentify.leaks import describe_leaks, find_leaks, personal_values
+from agentify.workspace import AgenterError, Workspace
+
+
+def _check(ws: Workspace) -> None:
+    cmd_check(argparse.Namespace(config_dir=None, target=None), ws)
+
+
+def test_check_accepts_values_copied_from_the_example(workspace: Workspace) -> None:
+    shutil.copytree(workspace.local_dir, workspace.example_dir)
+    _check(workspace)
+
+
+def test_check_still_reports_a_value_missing_from_the_example(workspace: Workspace) -> None:
+    shutil.copytree(workspace.local_dir, workspace.example_dir)
+    (workspace.local_dir / "blocks" / "people.md").write_text("| Robin | Director |\n", encoding="utf-8")
+    (workspace.example_dir / "blocks" / "people.md").write_text("| Sam | Manager |\n", encoding="utf-8")
+    (workspace.root / "template" / "modules" / "optional.md").write_text("| Robin | Director |\n", encoding="utf-8")
+    with pytest.raises(AgenterError, match="Robin"):
+        _check(workspace)
 
 
 def test_find_leaks_names_each_value(tmp_path: Path) -> None:
