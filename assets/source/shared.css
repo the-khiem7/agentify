@@ -1,0 +1,10 @@
+@import url("https://fonts.googleapis.com/css2?family=Unbounded:wght@600&family=JetBrains+Mono:wght@500&display=swap");
+:root { --paper:#eef0ea;--ink:#14170f;--muted:#454b3d;--acc:#436900;--cardline:#c4c9ba;--edge:#8a917c;--aedge:#2f4a00;--grid:#d3d8c8;--shadow:rgba(20,23,15,.14);--ntop:#ffffff;--nlft:#d6dacd;--nrgt:#bcc2b0;--mtop:#e4e8da;--mlft:#c5cab9;--mrgt:#aab09d;--atop:#a6e22e;--alft:#6fa312;--argt:#4a7208;--dtop:#232a1c;--dlft:#171c12;--drgt:#0f120b;--etch:#9aa18c;--aetch:#2f4a00; }
+html[data-theme="dark"] { --paper:#0f1110;--ink:#eef2e6;--muted:#a9b09d;--acc:#c6ff3d;--cardline:#2b2f27;--edge:#3f4638;--aedge:#e3ff95;--grid:#1d2119;--shadow:rgba(0,0,0,.45);--ntop:#222720;--nlft:#161a13;--nrgt:#0d100b;--mtop:#2d3328;--mlft:#1f241b;--mrgt:#141810;--atop:#c6ff3d;--alft:#8bbc1a;--argt:#5d8210;--dtop:#0b0d09;--dlft:#070806;--drgt:#040503;--etch:#4c5543;--aetch:#243300; }
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; background: #888; }
+.sheet { width: max-content; padding: 24px; display: flex; flex-direction: column; gap: 16px; }
+.item { zoom: 2; position: relative; overflow: hidden; font-family: "JetBrains Mono", monospace; color: var(--ink); background: var(--paper); }
+svg { position:absolute; left:0; top:0; }
+svg text { font-family: "JetBrains Mono", monospace; font-weight: 500; }
+svg .word { font-family: "Unbounded", sans-serif; font-weight: 600; }
