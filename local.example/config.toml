@@ -9,11 +9,11 @@ email = "jane.doe@example.com"
 alt_name = ""                             # optional second identity, e.g. a personal name
 alt_email = ""
 role = "DevOps Engineer"                  # your row in the People table
-input_languages = "English or Vietnamese" # languages you write in
-reply_language = "Vietnamese"             # language the agent replies in
+input_languages = "English"               # languages you write in
+reply_language = "English"                # language the agent replies in
 
 [paths]
-skills_root = 'C:\.repos\Skills'          # parent of skill repositories
+skills_root = 'C:\path\to\skills'         # parent of skill repositories
 mail_samples = ''                         # optional folder with your sent mails, used as tone reference
 
 [modules]

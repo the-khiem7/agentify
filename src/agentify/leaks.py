@@ -11,7 +11,7 @@ from typing import Any
 # Keys whose values are shared by many people, so finding them in the template is not a leak.
 SHARED_KEYS = frozenset({"input_languages", "reply_language", "company_prefixes"})
 SKIPPED_TABLES = frozenset({"render", "modules", "layers"})
-# Short or generic values (an all-caps account name, a standard C:\.repos\<x> root) match too much to be useful.
+# Short or generic values (an all-caps account name, a common checkout root) match too much to be useful.
 GENERIC_VALUE = re.compile(r"[A-Z]+|C:\\\.repos\\\w+")
 MIN_LENGTH = 6
 

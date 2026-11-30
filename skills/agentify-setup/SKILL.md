@@ -66,5 +66,5 @@ These rules add to the steps above and win where they differ.
 - Write `local/config.toml` and every `local/blocks/*.md` with the Write tool, not a shell heredoc: heredocs through the Bash tool can drop backslashes in Windows paths, and text that names a credentials file can trip security hooks.
 - After writing, run `uv run agentify check` so a value that ended up in a shared file by mistake is caught before anything is rendered.
 - Preview with `uv run agentify diff --target claude` first and show the result, then the remaining targets.
-- Rendering into `~/.claude` replaces the file loaded into every Claude session, including Orca profile homes that import it. Ask for explicit approval with `AskUserQuestion` before `uv run agentify render`, and never pass `--force` without the user saying so in their own words.
+- Rendering into `~/.claude` replaces the file loaded into every Claude session, including the profile homes of other tools that import it. Ask for explicit approval with `AskUserQuestion` before `uv run agentify render`, and never pass `--force` without the user saying so in their own words.
 - Rendered instructions take effect in new sessions only. Tell the user to start a new Claude Code session.
