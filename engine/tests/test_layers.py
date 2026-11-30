@@ -35,10 +35,10 @@ def make_tenant(
 def tenant(tmp_path: Path, workspace: Workspace) -> Workspace:
     """A tenant on top of the core in `workspace`, found through parent_path."""
     ws = make_tenant(tmp_path / "tenant")
-    write(ws.root / "config.toml", '[acme]\nteam = "Platform"\n')
-    write(ws.root / "modules" / "acme-extra.md", "## Extra\n\nTeam {{acme.team}}, {{> acme-rows}}\n")
-    write(ws.root / "references" / "acme-notes.md", "# Notes\n")
-    write(ws.root / "blocks" / "acme-rows.md", "shared rows")
+    write(ws.root / "rules" / "config.toml", '[acme]\nteam = "Platform"\n')
+    write(ws.root / "rules" / "modules" / "acme-extra.md", "## Extra\n\nTeam {{acme.team}}, {{> acme-rows}}\n")
+    write(ws.root / "rules" / "references" / "acme-notes.md", "# Notes\n")
+    write(ws.root / "rules" / "blocks" / "acme-rows.md", "shared rows")
     write(ws.local_dir / "config.toml", f"[owner]\nname = \"Jo\"\n\n[layers.parent_path]\nrepo = '{workspace.root}'\n")
     write(ws.local_dir / "blocks" / "people.md", "| Ann | Lead |")
     return ws
@@ -71,12 +71,12 @@ def test_local_value_wins_over_tenant(tenant: Workspace) -> None:
 
 
 def test_tenant_toggles_parent_module(tenant: Workspace) -> None:
-    write(tenant.root / "config.toml", '[acme]\nteam = "Platform"\n\n[modules]\noptional = false\n')
+    write(tenant.root / "rules" / "config.toml", '[acme]\nteam = "Platform"\n\n[modules]\noptional = false\n')
     assert "## Optional" not in main_file(tenant)
 
 
 def test_override_needs_listing(tenant: Workspace) -> None:
-    write(tenant.root / "modules" / "optional.md", "## Optional, acme edition\n")
+    write(tenant.root / "rules" / "modules" / "optional.md", "## Optional, acme edition\n")
     with pytest.raises(AgenterError, match="replaces a parent file"):
         resolve(tenant)
     make_tenant(tenant.root, overrides='["optional"]')
@@ -84,7 +84,7 @@ def test_override_needs_listing(tenant: Workspace) -> None:
 
 
 def test_preamble_override(tenant: Workspace) -> None:
-    write(tenant.root / "preamble.md", "# Acme rules\n")
+    write(tenant.root / "rules" / "preamble.md", "# Acme rules\n")
     with pytest.raises(AgenterError, match="parent preamble"):
         resolve(tenant)
     make_tenant(tenant.root, overrides='["preamble"]')
@@ -92,7 +92,7 @@ def test_preamble_override(tenant: Workspace) -> None:
 
 
 def test_new_file_needs_prefix(tenant: Workspace) -> None:
-    write(tenant.root / "references" / "loose.md", "# Loose\n")
+    write(tenant.root / "rules" / "references" / "loose.md", "# Loose\n")
     with pytest.raises(AgenterError, match=r"must be named acme-<name>\.md"):
         resolve(tenant)
 
@@ -124,7 +124,7 @@ def test_describe(tenant: Workspace, workspace: Workspace) -> None:
     assert facts["kind"] == "tenant"
     assert [layer["name"] for layer in facts["chain"]] == ["core", "acme"]
     assert facts["missing"] == {"keys": ["owner.role", "machine.hostname"], "blocks": ["acme-profiles"]}
-    assert facts["skill"].endswith(str(Path("skills") / "agentify-setup"))
+    assert facts["guide"].endswith(str(Path("engine") / "guides" / "setup.md"))
     assert describe(workspace, resolve(workspace))["kind"] == "core"
 
 
@@ -140,11 +140,11 @@ def _git(cwd: Path, *args: str) -> None:
 @pytest.mark.skipif(shutil.which("git") is None, reason="git not installed")
 def test_fetch_checks_out_the_pinned_ref(tmp_path: Path, workspace: Workspace) -> None:
     _git(workspace.root, "init", "--quiet", "-b", "main")
-    _git(workspace.root, "add", "targets.toml", "template")
+    _git(workspace.root, "add", "engine/targets.toml", "rules")
     _git(workspace.root, "commit", "--quiet", "-m", "core")
     _git(workspace.root, "tag", "v1.0.0")
-    write(workspace.root / "template" / "modules" / "later.md", "## Later\n")
-    _git(workspace.root, "add", "template")
+    write(workspace.root / "rules" / "modules" / "later.md", "## Later\n")
+    _git(workspace.root, "add", "rules")
     _git(workspace.root, "commit", "--quiet", "-m", "later")
 
     ws = make_tenant(tmp_path / "fetched", url=workspace.root.as_posix(), ref="v1.0.0")

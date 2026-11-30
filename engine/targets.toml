@@ -1,7 +1,7 @@
 # One table per agent. `layout = "single"` writes one main file plus a references/ folder;
 # `layout = "split"` writes one steering file per module (Kiro).
 # String keys are also exposed to templates as {{agent.<key>}}.
-# A home can be overridden per machine in local/config.toml under [render.homes].
+# A home can be overridden per machine in personal/local/config.toml under [render.homes].
 
 [claude]
 home = "~/.claude"

@@ -8,7 +8,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
-TARGETS_FILE = "targets.toml"
+TARGETS_FILE = "engine/targets.toml"
 TENANT_FILE = "tenant.toml"
 
 
@@ -34,13 +34,13 @@ def deep_merge(base: Mapping[str, Any], over: Mapping[str, Any]) -> dict[str, An
 
 @dataclass(frozen=True)
 class Workspace:
-    """The repository the command runs in: a core (targets.toml) or a tenant (tenant.toml)."""
+    """The repository the command runs in: a core (engine/targets.toml) or a tenant (tenant.toml)."""
 
     root: Path
 
     @classmethod
     def discover(cls, start: Path | None = None) -> Workspace:
-        """Walk up from `start` (default: cwd) to the first folder holding tenant.toml or targets.toml."""
+        """Walk up from `start` (default: cwd) to the first folder holding tenant.toml or engine/targets.toml."""
         here = (start or Path.cwd()).resolve()
         for candidate in (here, *here.parents):
             if (candidate / TENANT_FILE).is_file() or (candidate / TARGETS_FILE).is_file():
@@ -56,11 +56,11 @@ class Workspace:
 
     @property
     def local_dir(self) -> Path:
-        return self.root / "local"
+        return self.root / "personal" / "local"
 
     @property
     def example_dir(self) -> Path:
-        return self.root / "local.example"
+        return self.root / "personal" / "example"
 
     @property
     def parents_dir(self) -> Path:
@@ -80,7 +80,9 @@ class Config:
     def load(cls, directory: Path) -> Config:
         path = directory / "config.toml"
         if not path.is_file():
-            raise AgenterError(f"{path} not found - run the agentify-setup skill or copy local.example/ to local/")
+            raise AgenterError(
+                f"{path} not found - follow engine/guides/setup.md or copy personal/example/ to personal/local/"
+            )
         return cls(directory, read_toml(path), (directory / "blocks",))
 
     def layered(self, shared_values: Mapping[str, Any], shared_blocks: Sequence[Path]) -> Config:

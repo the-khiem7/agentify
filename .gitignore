@@ -1,4 +1,4 @@
-local/
+personal/local/
 build/
 __pycache__/
 *.pre-agentify.bak
@@ -12,3 +12,4 @@ __pycache__/
 .agents/
 .agentify/
 .frontdoor/
+uv.lock

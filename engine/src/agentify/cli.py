@@ -59,7 +59,7 @@ def cmd_render(args: argparse.Namespace, ws: Workspace) -> Exit:
                     )
                     or f"  {action.path}"
                 )
-            print(f"[{target.name}] move the edits into a template layer or local/ and re-run; --force discards them.")
+            print(f"[{target.name}] move the edits into a layer or personal/local/ and re-run; --force discards them.")
             continue
         for action in actions:
             note = f" (backup {BACKUP_SUFFIX})" if action.kind is Kind.ADOPT else ""
@@ -126,7 +126,7 @@ def check_engine_version(chain: Chain) -> None:
     if match and match.group(1) != __version__:
         raise AgenterError(
             f"the chain pins core at {ref}, but the installed engine is {__version__}; "
-            "pin the same version in pyproject.toml and run `uv sync`"
+            "pin the same version in engine/pyproject.toml and run `uv sync`"
         )
 
 
@@ -136,7 +136,7 @@ def cmd_check(args: argparse.Namespace, ws: Workspace) -> Exit:
     check_engine_version(chain)
     config = _config(args, ws, chain) if args.config_dir else chain.example()
     print("chain: " + " -> ".join(f"{layer.name} ({layer.source})" for layer in chain.layers))
-    # A value copied unchanged from an example ("same as example" in the setup skill) is placeholder, not a leak.
+    # A value copied unchanged from an example ("same as example" in the setup guide) is placeholder, not a leak.
     mine = personal_values(ws.local_dir) - {v for layer in chain.layers for v in personal_values(layer.example_dir)}
     for target in load_targets(chain.targets_file, config, list(load_specs(chain.targets_file))):
         outputs = render_target(chain, config, target)
@@ -145,8 +145,8 @@ def cmd_check(args: argparse.Namespace, ws: Workspace) -> Exit:
             raise AgenterError(f"[{target.name}] unresolved placeholder in {', '.join(unresolved)}")
         if leaks := find_leaks((o.content for o in outputs), mine):
             raise AgenterError(
-                f"[{target.name}] {len(leaks)} value(s) from local/ appear in the example render; "
-                f"replace them in local/ or in the example:{describe_leaks(leaks)}"
+                f"[{target.name}] {len(leaks)} value(s) from personal/local/ appear in the example render; "
+                f"replace them in personal/local/ or in the example:{describe_leaks(leaks)}"
             )
         print(f"[{target.name}] ok ({len(outputs)} files)")
     shared = list(chain.leaf.shared_files())
@@ -157,8 +157,8 @@ def cmd_check(args: argparse.Namespace, ws: Workspace) -> Exit:
     ]
     if found:
         raise AgenterError(
-            f"{len(found)} value(s) from local/ appear in the shared files of this repository; "
-            f"move them to local/:{describe_leaks(found)}"
+            f"{len(found)} value(s) from personal/local/ appear in the shared files of this repository; "
+            f"move them to personal/local/:{describe_leaks(found)}"
         )
     return Exit.OK
 
@@ -181,7 +181,7 @@ def cmd_info(args: argparse.Namespace, ws: Workspace) -> Exit:
     for layer in facts["chain"]:
         print(f"  {layer['name']:<24} {layer['source']:<10} {layer['root']}")
     missing = facts["missing"]
-    print(f"local/ {'present' if facts['local']['exists'] else 'absent'}")
+    print(f"personal/local/ {'present' if facts['personal']['exists'] else 'absent'}")
     print("missing keys: " + (", ".join(missing["keys"]) or "none"))
     print("missing blocks: " + (", ".join(missing["blocks"]) or "none"))
     return Exit.OK
@@ -195,7 +195,7 @@ COMMANDS: dict[str, tuple[Command, str]] = {
     "build": (cmd_build, "render into a folder instead of agent homes"),
     "check": (cmd_check, "merged examples render cleanly, no personal value in shared files"),
     "fetch": (cmd_fetch, "check out the parent layers of a tenant at their pinned refs"),
-    "info": (cmd_info, "kind of repository, its layer chain, and what local/ still lacks"),
+    "info": (cmd_info, "kind of repository, its layer chain, and what personal/local/ still lacks"),
 }
 RENDERING = ("render", "diff", "status", "build", "check")
 
@@ -208,7 +208,8 @@ def build_parser() -> argparse.ArgumentParser:
         p = sub.add_parser(name, help=help_text)
         if name in RENDERING:
             p.add_argument(
-                "--config-dir", help="folder with config.toml and blocks/ (default: local/; check: local.example/)"
+                "--config-dir",
+                help="folder with config.toml and blocks/ (default: personal/local/; check: personal/example/)",
             )
             p.add_argument("--target", action="append", help="limit to this target; repeatable")
         if name == "render":
@@ -218,7 +219,7 @@ def build_parser() -> argparse.ArgumentParser:
         if name == "build":
             p.add_argument("--out", required=True, help="output folder")
         if name == "info":
-            p.add_argument("--json", action="store_true", help="machine-readable output for the setup skill")
+            p.add_argument("--json", action="store_true", help="machine-readable output for the setup guide")
     return parser
 
 

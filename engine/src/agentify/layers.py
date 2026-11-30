@@ -1,7 +1,7 @@
 """Layers: the core and the tenants that extend it, resolved into one chain and merged.
 
 A tenant names its parent in tenant.toml; the parent is found through `[layers.parent_path]` in the
-workspace's local/config.toml, else in `.agentify/parents/<repo>/`, written by `agentify fetch`.
+workspace's personal/local/config.toml, else in `.agentify/parents/<repo>/`, written by `agentify fetch`.
 Merge order is core first; a later layer wins. Files merge by name: a tenant adds `<prefix>-<name>.md`
 files and replaces a parent file only when the name is listed under `overrides`.
 """
@@ -81,7 +81,7 @@ class Layer:
 
     @property
     def content_dir(self) -> Path:
-        return self.root / "template" if self.kind == CORE else self.root
+        return self.root / "rules"
 
     @property
     def preamble_file(self) -> Path:
@@ -105,7 +105,7 @@ class Layer:
 
     @property
     def example_dir(self) -> Path:
-        return self.root / "local.example"
+        return self.root / "personal" / "example"
 
     def shared_files(self) -> Iterator[Path]:
         """Every committed file this layer renders from, for the leak check."""
@@ -166,7 +166,7 @@ class Chain:
         return values
 
     def example(self) -> Config:
-        """Every layer's local.example/ merged, on top of the shared values: what `check` renders."""
+        """Every layer's personal/example/ merged, on top of the shared values: what `check` renders."""
         dirs = tuple(layer.example_dir / "blocks" for layer in reversed(self.layers))
         return self.person(Config(self.leaf.example_dir, self.example_values(), dirs))
 
@@ -248,7 +248,7 @@ def _commit_of(root: Path, ref: str) -> str | None:
 
 
 def parent_paths(workspace: Workspace) -> dict[str, Path]:
-    """`[layers.parent_path]` in the workspace's local/config.toml: repo name -> folder."""
+    """`[layers.parent_path]` in the workspace's personal/local/config.toml: repo name -> folder."""
     config = workspace.local_dir / "config.toml"
     if not config.is_file():
         return {}
@@ -260,7 +260,7 @@ def _locate(workspace: Workspace, parent: Parent, paths: dict[str, Path]) -> tup
     if parent.repo in paths:
         root = paths[parent.repo]
         if not root.is_dir():
-            raise AgenterError(f"local/config.toml [layers.parent_path] {parent.repo} = {root} does not exist")
+            raise AgenterError(f"personal/local/config.toml [layers.parent_path] {parent.repo} = {root} does not exist")
         return root, "path"
     root = workspace.parents_dir / parent.repo
     hint = f"run `uv run agentify fetch` ({parent.repo} @ {parent.ref})"
@@ -295,7 +295,7 @@ def fetch(workspace: Workspace, log: Callable[[str], None] = print) -> Chain:
 
     def step(parent: Parent) -> tuple[Path, str]:
         if parent.repo in paths:
-            log(f"[{parent.repo}] using {paths[parent.repo]} (local/config.toml [layers.parent_path])")
+            log(f"[{parent.repo}] using {paths[parent.repo]} (personal/local/config.toml [layers.parent_path])")
             return _locate(workspace, parent, paths)
         root = workspace.parents_dir / parent.repo
         if (root / ".git").exists():
@@ -314,7 +314,7 @@ def fetch(workspace: Workspace, log: Callable[[str], None] = print) -> Chain:
     return _walk(workspace, step)
 
 
-# --- what the setup skill needs to know -------------------------------------------------------
+# --- what the setup guide needs to know -------------------------------------------------------
 
 SKIPPED_TABLES = frozenset({"render", "modules", "layers"})
 
@@ -339,7 +339,7 @@ def _has(values: dict[str, Any], dotted: str) -> bool:
 
 
 def describe(workspace: Workspace, chain: Chain) -> dict[str, Any]:
-    """Kind of repository, the chain, and what local/ still lacks compared with every layer's local.example/."""
+    """Kind of repository, the chain, and what personal/local/ still lacks against every layer's personal/example/."""
     local_config = workspace.local_dir / "config.toml"
     have = chain.shared_values()
     if local_config.is_file():
@@ -359,11 +359,11 @@ def describe(workspace: Workspace, chain: Chain) -> dict[str, Any]:
             }
             for layer in chain.layers
         ],
-        "local": {"path": str(workspace.local_dir), "exists": local_config.is_file()},
+        "personal": {"path": str(workspace.local_dir), "exists": local_config.is_file()},
         "missing": {
             "keys": [k for k in _leaf_keys(chain.example_values()) if not _has(have, k)],
             "blocks": [b for b in example_blocks if not any((d / f"{b}.md").is_file() for d in block_dirs)],
         },
         "examples": [str(layer.example_dir) for layer in chain.layers],
-        "skill": str(chain.core.root / "skills" / "agentify-setup"),
+        "guide": str(chain.core.root / "engine" / "guides" / "setup.md"),
     }

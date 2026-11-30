@@ -1,5 +1,5 @@
-# Copy this folder to local/ (gitignored) and replace every value, or run the agentify-setup skill.
-# In a tenant repository, its own local.example/ adds the keys and blocks that tenant needs.
+# Copy these files to personal/local/ (gitignored) and replace every value, or follow engine/guides/setup.md.
+# In a tenant repository, its own personal/example/ adds the keys and blocks that tenant needs.
 # An empty string turns off the optional sentences that test it (see "optional" below).
 
 [owner]
