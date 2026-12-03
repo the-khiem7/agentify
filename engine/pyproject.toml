@@ -1,6 +1,6 @@
 [project]
 name = "agentify"
-version = "2.1.0"
+version = "2.2.0"
 description = "Render one shared instruction template into the global instruction files of several coding agents."
 requires-python = ">=3.11"
 dependencies = []

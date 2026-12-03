@@ -28,3 +28,15 @@ Read in full before writing or editing any `.tf` file or Terraform template - ev
 - Run from the correct stack directory with the required flags: `AWS_PROFILE=<profile> terraform plan -var-file=<env>.tfvars -out=tfplan`.
 - Verify ACM certificate status with `aws acm describe-certificate` before any apply that depends on it. A resolved ARN in the plan does not mean the cert is ISSUED.
 - Never assume DNS or ACM propagation has completed. Check it.
+- Never open a `.tfvars` file or print a secret value. Filter plan output to resource lines, `Plan:` and `Error:`, and never widen it with `-A` / `-B` context: a failing plan echoes the values it read.
+
+## CloudFront with a custom domain
+
+Create the distribution before the certificate is issued and finish it in a second apply, so the two DNS records are requested together and the wait happens once instead of twice.
+
+- Stage 1: create the ACM certificate and the distribution in one apply. The distribution uses the default CloudFront certificate (`cloudfront_default_certificate = true`) and no alias. The certificate stays `PENDING_VALIDATION`.
+- Do not add `aws_acm_certificate_validation`: it blocks the apply until the certificate is ISSUED, which needs the DNS record that is still to be requested.
+- After the stage 1 apply, request both DNS records together: the certificate validation record (from the certificate) and the domain CNAME to the distribution's `cloudfront.net` name. That name never changes between stages, so the second record is valid before stage 2.
+- Stage 2: when `aws describe-certificate` reports ISSUED, switch the viewer certificate to the ACM certificate and add the alias. This is an in-place update of the distribution; the plan must not show a replacement.
+- Until stage 2, the custom hostname reaches CloudFront and fails with a certificate-name mismatch or a 403. That is expected before go-live.
+- A distribution on the default certificate allows an older minimum TLS version and its `cloudfront.net` URL is public. Attach the web ACL and any origin restriction from stage 1, not stage 2. Set the minimum TLS version to `TLSv1.2_2021` in stage 2.
